@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Demanda;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class DemandaController extends Controller
+{
+  public function index(Request $request)
+  {
+    $query = Demanda::query()
+      ->with('categoria')
+      ->active()
+      ->orderByDesc('spent_at')
+      ->orderByDesc('id');
+
+    if ($request->filled('date')) {
+      $query->onDate($request->date);
+    }
+
+    if ($request->filled('start') && $request->filled('end')) {
+      $query->inPeriod($request->start, $request->end);
+    }
+
+    if ($request->filled('category_id')) {
+      $query->ofCategory($request->integer('category_id'));
+    }
+
+    $perPage  = (int) $request->input('per_page', 10);
+    $demandas = $query->paginate($perPage)->withQueryString();
+
+    $monthStart = now()->startOfMonth()->toDateString();
+    $monthEnd   = now()->endOfMonth()->toDateString();
+
+    $totalMes = Demanda::query()
+      ->active()
+      ->inPeriod($monthStart, $monthEnd)
+      ->sum('amount');
+
+    return response()->json([
+      'data'        => $demandas->items(),
+      'pagination'  => [
+        'total'        => $demandas->total(),
+        'per_page'     => $demandas->perPage(),
+        'current_page' => $demandas->currentPage(),
+        'last_page'    => $demandas->lastPage(),
+      ],
+      'totais'      => [
+        'mes_atual' => (float) $totalMes,
+      ],
+    ]);
+  }
+
+  public function store(Request $request)
+  {
+    $data = $request->validate([
+      'name'        => ['required', 'string', 'max:120'],
+      'amount'      => ['required', 'numeric', 'min:0'],
+      'currency'    => ['sometimes', 'string', 'size:3'],
+      'spent_at'    => ['required', 'date'],
+      'category_id' => ['nullable', 'integer', 'exists:categorias,id'],
+      'is_active'   => ['sometimes', 'boolean'],
+    ]);
+
+    $demanda = Demanda::create([
+      'name'        => $data['name'],
+      'amount'      => $data['amount'],
+      'currency'    => strtoupper($data['currency'] ?? 'BRL'),
+      'spent_at'    => $data['spent_at'],
+      'category_id' => $data['category_id'] ?? null,
+      'is_active'   => $data['is_active'] ?? true,
+    ]);
+
+    return response()->json(['data' => $demanda->load('categoria')], 201);
+  }
+
+  public function destroy(Demanda $demanda)
+  {
+    $demanda->update(['is_active' => false]);
+    return response()->json(['ok' => true]);
+  }
+}
