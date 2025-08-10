@@ -262,7 +262,7 @@
     const close = () => (dialog.close ? dialog.close() : dialog.removeAttribute('open'));
 
     openIds.forEach(id => document.getElementById(id)?.addEventListener('click', open));
-    dialog.querySelectorAll(`[${closeAttr}]`).forEach(btn => btn.addEventListener('click', close)); // <- corrigido
+    dialog.querySelectorAll(`[${closeAttr}]`).forEach(btn => btn.addEventListener('click', close)); 
     dialog.addEventListener('click', (e) => { 
       if (e.target === dialog) close(); 
     });
