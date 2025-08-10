@@ -18,7 +18,7 @@ Conta com um comando de instalação que prepara todo o ambiente, incluindo cria
 ## 🚀 Tecnologias
 - [PHP 8.2+](https://www.php.net/)
 - [Laravel 12](https://laravel.com/)
-- MySQL 8+ (ou compatível)
+- MySQL 8.2 (ou compatível)
 - Composer
 - PHPUnit (para testes)
 - FakerPHP (para gerar dados fake)
