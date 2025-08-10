@@ -226,22 +226,6 @@ O projeto inclui uma suíte completa de testes para garantir a qualidade do cód
 ```bash
 php artisan test
 ```
-
-### Executar testes específicos:
-```bash
-# Testar apenas APIs
-php artisan test --filter=ApiTest
-
-# Testar com cobertura
-php artisan test --coverage
-```
-
-### Tipos de teste incluídos:
-- ✅ **Testes de API:** Validação de endpoints e responses
-- ✅ **Testes de Models:** Validação de relacionamentos e regras
-- ✅ **Testes de Controllers:** Lógica de negócio
-- ✅ **Testes de Commands:** Comando de instalação
-
 ---
 
 ## 💡 Justificativa das Decisões Técnicas
@@ -391,4 +375,3 @@ Para dúvidas ou problemas:
 
 ---
 
-**Desenvolvido com ❤️ usando Laravel**
