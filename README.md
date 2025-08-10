@@ -140,8 +140,6 @@ Indicador visual que mostra a proximidade do limite mensal:
 
 ### 3. ⚠️ Sistema de Alertas
 - Aviso automático quando o valor total do mês ultrapassa o limite
-- Notificações visuais claras e intuitivas
-- Histórico de infrações por período
 
 ### 4. 🔍 Filtros Avançados e Paginação
 - **Filtro por data:** Data específica ou período personalizado
@@ -150,10 +148,7 @@ Indicador visual que mostra a proximidade do limite mensal:
 - **Busca:** Localização rápida de demandas específicas
 
 ### 5. 🔌 API REST Completa
-Endpoints robustos para **categorias** e **demandas**, permitindo:
-- Integração com sistemas externos
-- Desenvolvimento de aplicativos mobile
-- Automações e relatórios personalizados
+Endpoints robustos para **categorias** e **demandas**
 
 ---
 
