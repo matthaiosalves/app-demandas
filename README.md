@@ -190,8 +190,8 @@ Após executar `php artisan app:install --fresh`, o sistema criará:
 ### Configurações Padrão
 ```json
 {
-  "limite_mensal": 1000.00,
-  "porcentagem_infracao": 70,
+  "limite_mensal": 1500.00,
+  "porcentagem_infracao": 5,
   "moeda_padrao": "BRL"
 }
 ```
@@ -224,7 +224,7 @@ O projeto inclui uma suíte completa de testes para garantir a qualidade do cód
 
 ### Executar todos os testes:
 ```bash
-php artisan test
+php artisan test --testsuite=Feature
 ```
 ---
 
