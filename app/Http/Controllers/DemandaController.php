@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Demanda;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
 class DemandaController extends Controller
@@ -55,30 +56,64 @@ class DemandaController extends Controller
 
   public function store(Request $request)
   {
-    $data = $request->validate([
-      'name'        => ['required', 'string', 'max:120'],
-      'amount'      => ['required', 'numeric', 'min:0'],
-      'currency'    => ['sometimes', 'string', 'size:3'],
-      'spent_at'    => ['required', 'date'],
-      'category_id' => ['nullable', 'integer', 'exists:categorias,id'],
-      'is_active'   => ['sometimes', 'boolean'],
-    ]);
+    $existsActiveCategory = Rule::exists('categorias', 'id');
+
+    $validator = Validator::make(
+      $request->all(),
+      [
+        'name'        => ['required', 'string', 'max:120'],
+        'amount'      => ['required', 'numeric', 'min:0'],
+        'currency'    => ['sometimes', 'string', 'size:3'],
+        'spent_at'    => ['required', 'date'],
+        'category_id' => ['required', 'integer', $existsActiveCategory],
+        'is_active'   => ['sometimes', 'boolean'],
+      ],
+      [
+        'category_id.required' => 'Você precisa selecionar uma categoria.',
+        'category_id.exists'   => 'A categoria selecionada é inválida.',
+      ],
+      [
+        'name'        => 'nome',
+        'amount'      => 'valor',
+        'currency'    => 'moeda',
+        'spent_at'    => 'data',
+        'category_id' => 'categoria',
+      ]
+    );
+
+
+    if ($request->wantsJson()) {
+      $validator->validate();
+    } else {
+      $validator->validateWithBag('demanda');
+    }
+
+    $data = $validator->validated();
 
     $demanda = Demanda::create([
       'name'        => $data['name'],
       'amount'      => $data['amount'],
       'currency'    => strtoupper($data['currency'] ?? 'BRL'),
       'spent_at'    => $data['spent_at'],
-      'category_id' => $data['category_id'] ?? null,
+      'category_id' => $data['category_id'],
       'is_active'   => $data['is_active'] ?? true,
-    ]);
+    ])->load('categoria');
 
-    return response()->json(['data' => $demanda->load('categoria')], 201);
+    if ($request->wantsJson()) {
+      return response()->json(['data' => $demanda], 201);
+    }
+
+    return back()->with('ok_demanda', 'Demanda criada com sucesso!');
   }
 
-  public function destroy(Demanda $demanda)
+  public function destroy(Demanda $demanda, Request $request)
   {
     $demanda->update(['is_active' => false]);
-    return response()->json(['ok' => true]);
+
+    if ($request->wantsJson()) {
+      return response()->json(['ok' => true]);
+    }
+
+    return back()->with('ok_demanda', 'Demanda desativada.');
   }
 }

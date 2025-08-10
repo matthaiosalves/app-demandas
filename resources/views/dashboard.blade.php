@@ -221,7 +221,7 @@
         <div>
           <label class="text-sm text-gray-600">Categoria</label>
           <select name="category_id" class="w-full border rounded px-3 py-2">
-            <option value="">Sem categoria</option>
+            <option value="" disabled @selected(!old('category_id'))>— selecione uma categoria —</option>
             @foreach($categorias as $c)
               <option value="{{ $c->id }}" @selected(old('category_id') == $c->id)>{{ $c->name }}</option>
             @endforeach
@@ -266,5 +266,17 @@
     if ((hasOkCategoria || hasErrCategoria) && cat?.open)  cat.open();
     if ((hasOkDemanda  || hasErrDemanda)  && dem?.open)    dem.open();
   });
+
+  document.addEventListener('DOMContentLoaded', () => {
+  const demandaForm = document.querySelector('#modal-demanda form[action*="demandas"]');
+  demandaForm?.addEventListener('submit', (e) => {
+    const select = demandaForm.querySelector('select[name="category_id"]');
+    if (!select.value) {
+      e.preventDefault();
+      alert('Você precisa selecionar uma categoria antes de adicionar a demanda.');
+      select.focus();
+    }
+  });
+});
 </script>
 @endsection
