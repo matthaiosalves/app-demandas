@@ -1,7 +1,6 @@
-
 # 📦 app-demandas
 
-Sistema Laravel para gerenciamento de **categorias** e **demandas** com API REST, migrations automáticas, seeders e funcionalidades de controle financeiro com indicadores visuais (semáforos).  
+Sistema Laravel para gerenciamento de **categorias** e **demandas** com API REST, migrations automáticas e seeders.  
 Conta com um comando de instalação que prepara todo o ambiente, incluindo criação do banco de dados, rodando migrations e populando dados iniciais.
 
 ---
@@ -66,7 +65,7 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-> 💡 Você pode alterar `DB_PORT` para outra porta, como `3307`, que o comando de instalação reconhecerá automaticamente.
+> 💡 Você pode alterar `DB_PORT` para outra porta, como `3006`, que o comando de instalação reconhecerá automaticamente.
 
 ---
 
@@ -78,39 +77,41 @@ php artisan app:install --fresh
 ```
 
 ### O que este comando faz:
-1. Cria o `.env` (caso não exista) a partir do `.env.example`
-2. Gera a **APP_KEY**
-3. Cria o banco de dados (se possível)
-4. Executa migrations (ou `migrate:fresh` se usado `--fresh`)
-5. Executa seeders
-6. Limpa caches e atualiza configurações
+1. Cria o arquivo `.env` a partir do `.env.example` se não existir.
+2. Gera a `APP_KEY` automaticamente.
+3. Cria o banco de dados (se MySQL e permissões permitirem).
+4. Executa as migrations (`migrate` ou `migrate:fresh`).
+5. Executa os seeders para popular dados iniciais.
+6. Limpa caches de configuração e rotas.
 
 ---
 
-## 🔌 Funcionalidades
+## 🔍 Funcionalidades Principais
 
-### **1. Controle de Limite Mensal**
-- O sistema armazena um **valor limite mensal** configurado pelo usuário.
-- Todas as demandas registradas no mês somam para este limite.
+### 1. Limite Mensal
+- Configuração de um limite de gastos mensal.
+- Soma automática de todas as demandas do mês atual.
+- Sistema calcula percentual gasto.
 
-### **2. Sistema de Semáforos**
+### 2. Sistema de Semáforos
 Indicador visual para mostrar a proximidade do limite mensal:
+
 - 🟢 **Verde** → Abaixo de 70% do limite.
 - 🟡 **Amarelo** → Entre 70% e 100% do limite.
 - 🔴 **Vermelho** → Ultrapassou o limite.
 
-### **3. Aviso de Infração**
-- Caso o valor total do mês ultrapasse o limite, o sistema exibe um **alerta** informando que o limite foi excedido.
+> É possível **configurar a porcentagem de infração** que define a partir de quando o alerta começa.
 
-### **4. Filtros**
-- Filtrar demandas por:
-  - Período (`start` e `end`)
-  - Categoria
-  - Data específica
+### 3. Aviso de Infração
+Caso o valor total do mês ultrapasse o limite, o sistema exibe um alerta informando que o limite foi excedido.
 
-### **5. Paginação**
-- Todas as listagens de demandas são paginadas para otimizar o carregamento.
-- O número de itens por página pode ser controlado via query string (`?per_page=10`).
+### 4. Filtros e Paginação
+- Filtro por **data específica** ou **período**.
+- Filtro por **categoria**.
+- Paginação com número de itens configurável (`per_page`).
+
+### 5. API REST
+Endpoints para **categorias** e **demandas**, permitindo integração externa.
 
 ---
 
@@ -156,19 +157,20 @@ Ao rodar `php artisan app:install --fresh`, os dados iniciais criados serão:
 
 ## 💡 Justificativa Técnica
 
-Optei pelo **Laravel** porque é um framework que domino e que oferece **arquitetura MVC**, que era requisito do teste.  
+Optei pelo **Laravel** porque é um framework que domino e que oferece **arquitetura MVC**, que era requisito.  
 Apesar de eu considerar que em **WordPress** seria mais rápido desenvolver, a necessidade de **MVC** e a facilidade de manter uma aplicação organizada me fizeram escolher Laravel.
 
 Também aproveitei o poder do framework para:
 - Criar **testes automatizados** para as rotas e renderizações, evitando a necessidade de testar manualmente.
 - Utilizar o **Eloquent** para manipulação de dados de forma limpa.
 - Criar um **comando Artisan customizado** para instalação, deixando o setup simples e rápido.
+- Garantir **resiliência e escalabilidade** mesmo sendo um MVP, prevenindo problemas caso novas features sejam adicionadas.
 
 Usei um pouco de **JavaScript puro** apenas para garantir a resiliência de alguns campos.  
 Optei por **não fazer requisições assíncronas (AJAX)** para garantir que tudo fosse 100% eficaz de forma simples, já que não era necessário criar uma UI super avançada.
 
-Além disso, escolhi o Laravel pela **facilidade de escalabilidade** caso fosse necessário.  
-Mesmo sendo um **MVP**, era interessante garantir resiliência e prever possíveis novas features.
+Recomendo utilizar **XAMPP, WAMP ou Laragon**.  
+Eu utilizo a porta **3307**, mas você pode usar a padrão **3306** ou a que preferir — basta configurar no `.env`.
 
 ---
 
@@ -183,8 +185,6 @@ php artisan test
 ---
 
 ## 📌 Observações
-- Recomendo utilizar **XAMPP**, **Wamp** ou **Laragon** para rodar localmente.
-- Eu utilizo a porta `3307`, mas você pode usar a padrão `3306` ou qualquer outra, basta ajustar no `.env`.
 - Todos os testes devem passar após a instalação (`php artisan app:install --fresh`).
 - Caso altere `.env`, execute:
 ```bash
