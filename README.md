@@ -1,6 +1,7 @@
+
 # 📦 app-demandas
 
-Sistema Laravel para gerenciamento de **categorias** e **demandas** com API REST, migrations automáticas e seeders.  
+Sistema Laravel para gerenciamento de **categorias** e **demandas** com API REST, migrations automáticas, seeders e funcionalidades de controle financeiro com indicadores visuais (semáforos).  
 Conta com um comando de instalação que prepara todo o ambiente, incluindo criação do banco de dados, rodando migrations e populando dados iniciais.
 
 ---
@@ -65,7 +66,7 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-> 💡 Você pode alterar `DB_PORT` para outra porta, como `3006`, que o comando de instalação reconhecerá automaticamente.
+> 💡 Você pode alterar `DB_PORT` para outra porta, como `3307`, que o comando de instalação reconhecerá automaticamente.
 
 ---
 
@@ -77,26 +78,39 @@ php artisan app:install --fresh
 ```
 
 ### O que este comando faz:
-1. Limpa o cache de configuração (`config:clear`)
-2. Cria o banco de dados definido no `.env`
-3. Executa as migrations
-4. Executa os seeders
+1. Cria o `.env` (caso não exista) a partir do `.env.example`
+2. Gera a **APP_KEY**
+3. Cria o banco de dados (se possível)
+4. Executa migrations (ou `migrate:fresh` se usado `--fresh`)
+5. Executa seeders
+6. Limpa caches e atualiza configurações
 
 ---
 
-## 📜 Scripts Úteis (composer.json)
-- **Rodar servidor + queue + logs + vite**:
-```bash
-composer dev
-```
-- **Rodar testes**:
-```bash
-composer test
-```
-- **Rodar instalação automática**:
-```bash
-composer setup
-```
+## 🔌 Funcionalidades
+
+### **1. Controle de Limite Mensal**
+- O sistema armazena um **valor limite mensal** configurado pelo usuário.
+- Todas as demandas registradas no mês somam para este limite.
+
+### **2. Sistema de Semáforos**
+Indicador visual para mostrar a proximidade do limite mensal:
+- 🟢 **Verde** → Abaixo de 70% do limite.
+- 🟡 **Amarelo** → Entre 70% e 100% do limite.
+- 🔴 **Vermelho** → Ultrapassou o limite.
+
+### **3. Aviso de Infração**
+- Caso o valor total do mês ultrapasse o limite, o sistema exibe um **alerta** informando que o limite foi excedido.
+
+### **4. Filtros**
+- Filtrar demandas por:
+  - Período (`start` e `end`)
+  - Categoria
+  - Data específica
+
+### **5. Paginação**
+- Todas as listagens de demandas são paginadas para otimizar o carregamento.
+- O número de itens por página pode ser controlado via query string (`?per_page=10`).
 
 ---
 
@@ -140,6 +154,24 @@ Ao rodar `php artisan app:install --fresh`, os dados iniciais criados serão:
 
 ---
 
+## 💡 Justificativa Técnica
+
+Optei pelo **Laravel** porque é um framework que domino e que oferece **arquitetura MVC**, que era requisito do teste.  
+Apesar de eu considerar que em **WordPress** seria mais rápido desenvolver, a necessidade de **MVC** e a facilidade de manter uma aplicação organizada me fizeram escolher Laravel.
+
+Também aproveitei o poder do framework para:
+- Criar **testes automatizados** para as rotas e renderizações, evitando a necessidade de testar manualmente.
+- Utilizar o **Eloquent** para manipulação de dados de forma limpa.
+- Criar um **comando Artisan customizado** para instalação, deixando o setup simples e rápido.
+
+Usei um pouco de **JavaScript puro** apenas para garantir a resiliência de alguns campos.  
+Optei por **não fazer requisições assíncronas (AJAX)** para garantir que tudo fosse 100% eficaz de forma simples, já que não era necessário criar uma UI super avançada.
+
+Além disso, escolhi o Laravel pela **facilidade de escalabilidade** caso fosse necessário.  
+Mesmo sendo um **MVP**, era interessante garantir resiliência e prever possíveis novas features.
+
+---
+
 ## 🧪 Testes
 O projeto já vem com testes automáticos para as APIs de **categorias** e **demandas**.
 
@@ -151,12 +183,10 @@ php artisan test
 ---
 
 ## 📌 Observações
+- Recomendo utilizar **XAMPP**, **Wamp** ou **Laragon** para rodar localmente.
+- Eu utilizo a porta `3307`, mas você pode usar a padrão `3306` ou qualquer outra, basta ajustar no `.env`.
 - Todos os testes devem passar após a instalação (`php artisan app:install --fresh`).
-- Seeders populam dados iniciais para facilitar o desenvolvimento.
 - Caso altere `.env`, execute:
 ```bash
 php artisan config:clear
 ```
-
----
-
