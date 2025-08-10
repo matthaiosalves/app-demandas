@@ -99,7 +99,7 @@ Para ativar o servidor de desenvolvimento:
 php artisan serve
 ```
 
-O sistema estará disponível em: **http://localhost:8000**
+O sistema estará disponível em: **http://localhost:8000** ou **http://127.0.0.1:8000**
 
 > 🌐 **Servidor personalizado:** Para usar uma porta específica, execute:
 > ```bash
