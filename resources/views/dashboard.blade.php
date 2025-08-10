@@ -3,9 +3,18 @@
 @section('content')
 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
   <div class="md:col-span-2 space-y-6">
-    
+
+    {{-- Filtros --}}
     <section class="bg-white border rounded-lg p-4">
-      <h2 class="font-semibold mb-3">Filtros</h2>
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-semibold">Filtros</h2>
+
+        <div class="flex gap-2">
+          <button id="open-demanda-modal" type="button" class="px-3 py-2 text-sm border rounded hover:bg-gray-50">+ Nova demanda</button>
+          <button id="open-cat-modal" type="button" class="px-3 py-2 text-sm border rounded hover:bg-gray-50">+ Nova categoria</button>
+        </div>
+      </div>
+
       <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-3">
         <div>
           <label class="text-sm text-gray-600">Data</label>
@@ -35,8 +44,11 @@
       </form>
     </section>
 
+    {{-- Demandas --}}
     <section class="bg-white border rounded-lg p-4">
-      <h2 class="font-semibold mb-3">Demandas</h2>
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-semibold">Demandas</h2>
+      </div>
 
       <div class="overflow-x-auto">
         <table class="min-w-full text-sm">
@@ -102,7 +114,8 @@
         <div class="flex gap-3">
           <div class="grow">
             <label class="text-sm text-gray-600">Moeda base</label>
-            <input type="text" name="tipo_moeda" maxlength="3" value="{{ $cfg->tipo_moeda }}" class="w-full border rounded px-3 py-2 uppercase">
+            <input type="text" value="{{ $cfg->tipo_moeda }}" class="w-full border rounded px-3 py-2 uppercase bg-gray-100 text-gray-500 cursor-not-allowed" disabled>
+            <input type="hidden" name="tipo_moeda" value="{{ $cfg->tipo_moeda }}">
           </div>
           <div class="grow">
             <label class="text-sm text-gray-600">Aviso (fração)</label>
@@ -113,54 +126,145 @@
       </form>
     </section>
 
-    <section class="bg-white border rounded-lg p-4">
-      <h2 class="font-semibold mb-3">Nova demanda</h2>
-      <form method="post" action="{{ route('demandas.store') }}" class="space-y-3">
-        @csrf
-        <div>
-          <label class="text-sm text-gray-600">Nome</label>
-          <input name="name" class="w-full border rounded px-3 py-2" required maxlength="120">
-        </div>
-        <div class="flex gap-3">
-          <div class="grow">
-            <label class="text-sm text-gray-600">Valor</label>
-            <input type="number" step="0.01" min="0" name="amount" class="w-full border rounded px-3 py-2" required>
-          </div>
-          <div class="w-28">
-            <label class="text-sm text-gray-600">Moeda</label>
-            <input name="currency" value="BRL" maxlength="3" class="w-full border rounded px-3 py-2 uppercase">
-          </div>
-        </div>
-        <div class="flex gap-3">
-          <div class="grow">
-            <label class="text-sm text-gray-600">Data</label>
-            <input type="date" name="spent_at" class="w-full border rounded px-3 py-2" required>
-          </div>
-          <div class="grow">
-            <label class="text-sm text-gray-600">Categoria</label>
-            <select name="category_id" class="w-full border rounded px-3 py-2">
-              <option value="">Sem categoria</option>
-              @foreach($categorias as $c)
-                <option value="{{ $c->id }}">{{ $c->name }}</option>
-              @endforeach
-            </select>
-          </div>
-        </div>
-        <button class="px-4 py-2 bg-gray-900 text-white rounded">Adicionar</button>
-      </form>
-    </section>
+  </div>
+</div>
 
-    <section class="bg-white border rounded-lg p-4">
-      <h2 class="font-semibold mb-3">Nova categoria</h2>
+@php $bagCategoria = $errors->getBag('categoria'); @endphp
+<dialog id="modal-categoria" class="rounded-xl p-0 w-full max-w-md backdrop:bg-black/40">
+  <form method="dialog" class="hidden"></form>
+  <div class="bg-white rounded-xl border overflow-hidden">
+    <div class="px-4 py-3 border-b flex items-center justify-between">
+      <h3 class="font-semibold">Nova categoria</h3>
+      <button type="button" class="text-gray-500 hover:text-gray-800" data-close="modal-categoria">&times;</button>
+    </div>
+
+    <div class="p-4 space-y-3">
+      {{-- Alertas --}}
+      @if(session('ok_categoria'))
+        <div class="rounded-md border border-green-200 bg-green-50 text-green-800 px-3 py-2 text-sm">
+          {{ session('ok_categoria') }}
+        </div>
+      @endif
+
+      @if($bagCategoria->any())
+        <div class="rounded-md border border-red-200 bg-red-50 text-red-800 px-3 py-2 text-sm">
+          @foreach($bagCategoria->all() as $m)
+            <div>{{ $m }}</div>
+          @endforeach
+        </div>
+      @endif
+
       <form method="post" action="{{ route('categorias.store') }}" class="space-y-3">
         @csrf
         <div>
           <label class="text-sm text-gray-600">Nome</label>
-          <input name="name" class="w-full border rounded px-3 py-2" required maxlength="80">
+          <input name="name" value="{{ old('name') }}" class="w-full border rounded px-3 py-2" required maxlength="80" autofocus>
         </div>
-        <button class="px-4 py-2 bg-gray-900 text-white rounded">Criar</button>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" class="px-3 py-2 border rounded" data-close="modal-categoria">Cancelar</button>
+          <button class="px-4 py-2 bg-gray-900 text-white rounded">Criar</button>
+        </div>
       </form>
-    </section>
+    </div>
   </div>
-</div>
+</dialog>
+
+@php $bagDemanda = $errors->getBag('demanda'); @endphp
+<dialog id="modal-demanda" class="rounded-xl p-0 w-full max-w-2xl backdrop:bg-black/40">
+  <form method="dialog" class="hidden"></form>
+  <div class="bg-white rounded-xl border overflow-hidden">
+    <div class="px-4 py-3 border-b flex items-center justify-between">
+      <h3 class="font-semibold">Nova demanda</h3>
+      <button type="button" class="text-gray-500 hover:text-gray-800" data-close="modal-demanda">&times;</button>
+    </div>
+
+    <div class="p-4 space-y-3">
+      {{-- Alertas --}}
+      @if(session('ok_demanda'))
+        <div class="rounded-md border border-green-200 bg-green-50 text-green-800 px-3 py-2 text-sm">
+          {{ session('ok_demanda') }}
+        </div>
+      @endif
+
+      @if($bagDemanda->any())
+        <div class="rounded-md border border-red-200 bg-red-50 text-red-800 px-3 py-2 text-sm">
+          @foreach($bagDemanda->all() as $m)
+            <div>{{ $m }}</div>
+          @endforeach
+        </div>
+      @endif
+
+      <form method="post" action="{{ route('demandas.store') }}" class="space-y-3">
+        @csrf
+        <div>
+          <label class="text-sm text-gray-600">Nome</label>
+          <input name="name" value="{{ old('name') }}" class="w-full border rounded px-3 py-2" required maxlength="120">
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label class="text-sm text-gray-600">Valor</label>
+            <input type="number" step="0.01" min="0" name="amount" value="{{ old('amount') }}" class="w-full border rounded px-3 py-2" required>
+          </div>
+          <div>
+            <label class="text-sm text-gray-600">Moeda</label>
+            <input value="{{ $cfg->tipo_moeda }}" class="w-full border rounded px-3 py-2 uppercase bg-gray-100 text-gray-500 cursor-not-allowed" disabled>
+            <input type="hidden" name="currency" value="{{ $cfg->tipo_moeda }}">
+          </div>
+          <div>
+            <label class="text-sm text-gray-600">Data</label>
+            <input type="date" name="spent_at" value="{{ old('spent_at') }}" class="w-full border rounded px-3 py-2" required>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-sm text-gray-600">Categoria</label>
+          <select name="category_id" class="w-full border rounded px-3 py-2">
+            <option value="">Sem categoria</option>
+            @foreach($categorias as $c)
+              <option value="{{ $c->id }}" @selected(old('category_id') == $c->id)>{{ $c->name }}</option>
+            @endforeach
+          </select>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" class="px-3 py-2 border rounded" data-close="modal-demanda">Cancelar</button>
+          <button class="px-4 py-2 bg-gray-900 text-white rounded">Adicionar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  function bindDialogTriggers({ openIds = [], dialogId, closeAttr = 'data-close' }) {
+    const dialog = document.getElementById(dialogId);
+    if (!dialog) return;
+
+    const open = () => (dialog.showModal ? dialog.showModal() : dialog.setAttribute('open', ''));
+    const close = () => (dialog.close ? dialog.close() : dialog.removeAttribute('open'));
+
+    openIds.forEach(id => document.getElementById(id)?.addEventListener('click', open));
+    dialog.querySelectorAll(`[${closeAttr}]`).forEach(btn => btn.addEventListener('click', close));
+    dialog.addEventListener('click', (e) => { 
+      if (e.target === dialog) close(); 
+    });
+
+    return { open, close, dialog };
+  }
+
+  const cat = bindDialogTriggers({ openIds: ['open-cat-modal','open-cat-modal-2'], dialogId: 'modal-categoria' });
+  const dem = bindDialogTriggers({ openIds: ['open-demanda-modal','open-demanda-modal-2'], dialogId: 'modal-demanda' });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const hasOkCategoria   = @json(session()->has('ok_categoria'));
+    const hasErrCategoria  = @json($bagCategoria->any());
+    const hasOkDemanda     = @json(session()->has('ok_demanda'));
+    const hasErrDemanda    = @json($bagDemanda->any());
+
+    if ((hasOkCategoria || hasErrCategoria) && cat?.open)  cat.open();
+    if ((hasOkDemanda  || hasErrDemanda)  && dem?.open)    dem.open();
+  });
+</script>
 @endsection
