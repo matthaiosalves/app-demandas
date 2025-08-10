@@ -10,8 +10,8 @@
         <h2 class="font-semibold">Filtros</h2>
 
         <div class="flex gap-2">
-          <button id="open-demanda-modal" type="button" class="px-3 py-2 text-sm border rounded hover:bg-gray-50">+ Nova demanda</button>
-          <button id="open-cat-modal" type="button" class="px-3 py-2 text-sm border rounded hover:bg-gray-50">+ Nova categoria</button>
+          <button id="open-demanda-modal" type="button" class="px-3 py-2 text-sm bg-gray-900 text-white rounded">+ Nova demanda</button>
+          <button id="open-cat-modal" type="button" class="px-3 py-2 text-sm bg-gray-900 text-white rounded">+ Nova categoria</button>
         </div>
       </div>
 
@@ -109,7 +109,15 @@
         @csrf @method('PUT')
         <div>
           <label class="text-sm text-gray-600">Limite mensal ({{ $cfg->tipo_moeda }})</label>
-          <input type="number" step="0.01" min="0" name="valor_max_total_mes" value="{{ $cfg->valor_max_total_mes }}" class="w-full border rounded px-3 py-2">
+          
+          <input type="hidden" name="valor_max_total_mes" value="{{ number_format($cfg->valor_max_total_mes, 2, '.', '') }}">
+          <input type="text"
+                 inputmode="numeric"
+                 data-money-mask
+                 data-target="valor_max_total_mes"
+                 value="{{ number_format($cfg->valor_max_total_mes, 2, ',', '.') }}"
+                 class="w-full border rounded px-3 py-2"
+                 placeholder="R$ 0,00">
         </div>
         <div class="flex gap-3">
           <div class="grow">
@@ -205,7 +213,15 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
             <label class="text-sm text-gray-600">Valor</label>
-            <input type="number" step="0.01" min="0" name="amount" value="{{ old('amount') }}" class="w-full border rounded px-3 py-2" required>
+            <input type="hidden" name="amount" value="{{ old('amount', '') }}">
+            <input type="text"
+                   inputmode="numeric"
+                   data-money-mask
+                   data-target="amount"
+                   value="{{ old('amount') ? number_format((float)str_replace(',', '.', preg_replace('/\./', '', old('amount'))), 2, ',', '.') : '' }}"
+                   class="w-full border rounded px-3 py-2"
+                   placeholder="R$ 0,00"
+                   required>
           </div>
           <div>
             <label class="text-sm text-gray-600">Moeda</label>
@@ -220,7 +236,7 @@
 
         <div>
           <label class="text-sm text-gray-600">Categoria</label>
-          <select name="category_id" class="w-full border rounded px-3 py-2">
+          <select name="category_id" class="w-full border rounded px-3 py-2" required>
             <option value="" disabled @selected(!old('category_id'))>— selecione uma categoria —</option>
             @foreach($categorias as $c)
               <option value="{{ $c->id }}" @selected(old('category_id') == $c->id)>{{ $c->name }}</option>
@@ -246,7 +262,7 @@
     const close = () => (dialog.close ? dialog.close() : dialog.removeAttribute('open'));
 
     openIds.forEach(id => document.getElementById(id)?.addEventListener('click', open));
-    dialog.querySelectorAll(`[${closeAttr}]`).forEach(btn => btn.addEventListener('click', close));
+    dialog.querySelectorAll(`[${closeAttr}]`).forEach(btn => btn.addEventListener('click', close)); // <- corrigido
     dialog.addEventListener('click', (e) => { 
       if (e.target === dialog) close(); 
     });
@@ -268,15 +284,17 @@
   });
 
   document.addEventListener('DOMContentLoaded', () => {
-  const demandaForm = document.querySelector('#modal-demanda form[action*="demandas"]');
-  demandaForm?.addEventListener('submit', (e) => {
-    const select = demandaForm.querySelector('select[name="category_id"]');
-    if (!select.value) {
-      e.preventDefault();
-      alert('Você precisa selecionar uma categoria antes de adicionar a demanda.');
-      select.focus();
-    }
+    const demandaForm = document.querySelector('#modal-demanda form[action*="demandas"]');
+    demandaForm?.addEventListener('submit', (e) => {
+      const select = demandaForm.querySelector('select[name="category_id"]');
+      if (!select.value) {
+        e.preventDefault();
+        alert('Você precisa selecionar uma categoria antes de adicionar a demanda.');
+        select.focus();
+      }
+    });
   });
-});
 </script>
+
+<script src="{{ asset('js/inputMask.js') }}"></script>
 @endsection
