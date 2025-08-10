@@ -5,6 +5,11 @@ Conta com um comando de instalação que prepara todo o ambiente, incluindo cria
 
 ---
 
+## 📸 Modelo do Sistema
+![Modelo de Banco, MVC e Regras](https://i.imgur.com/OQuUlhs.jpeg)
+
+---
+
 ## 🚀 Tecnologias
 - [PHP 8.2+](https://www.php.net/)
 - [Laravel 12](https://laravel.com/)
