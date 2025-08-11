@@ -11,7 +11,7 @@ use Throwable;
 
 class InstallAppCommand extends Command
 {
-    protected $signature = 'app:install {--fresh : Refaz todas as migrações (apaga dados) e roda seeds}';
+    protected $signature = 'app:install {--fresh : Refaz todas as migrações (apaga dados) e roda seeds} {--force-restart : Força reinicialização do processo}';
     protected $description = 'Instalação automática: .env, APP_KEY, criação do banco MySQL, migrations e seeders';
 
     protected ?string $oldCacheStore = null;
@@ -21,23 +21,31 @@ class InstallAppCommand extends Command
         $this->info('🔧 Iniciando instalação...');
 
         try {
+            // Verificar se precisa limpar cache e tentar novamente
+            if (!$this->option('force-restart') && $this->hasConfigurationIssues()) {
+                return $this->retryWithCleanCache();
+            }
+
             // 1) Garantir .env
             $this->prepareEnv();
 
             // 2) Gerar APP_KEY
             $this->artisan('key:generate', ['--force' => true], '🔑 APP_KEY gerada.', 'APP_KEY já existia (ok).');
 
-            // 3) Criar DB se não existir (MySQL)
+            // 3) Debug das configurações atuais
+            $this->debugCurrentConfig();
+
+            // 4) Criar DB se não existir (MySQL)
             $this->createDatabaseIfMissing();
 
-            // 4) Evita erro de cache-table inexistente durante instalação
+            // 5) Evita erro de cache-table inexistente durante instalação
             $this->oldCacheStore = Config::get('cache.default');
             Config::set('cache.default', 'array');
 
-            // 5) Limpar config antes das migrações
+            // 6) Limpar config antes das migrações
             $this->artisan('config:clear');
 
-            // 6) Migrações + seeds
+            // 7) Migrações + seeds
             if ($this->option('fresh')) {
                 $this->warn('⚠️  migrate:fresh (vai apagar dados).');
                 $this->artisan('migrate:fresh', ['--force' => true]);
@@ -47,12 +55,12 @@ class InstallAppCommand extends Command
                 $this->artisan('db:seed', ['--force' => true]);
             }
 
-            // 7) Restaura cache default
+            // 8) Restaura cache default
             if ($this->oldCacheStore) {
                 Config::set('cache.default', $this->oldCacheStore);
             }
 
-            // 8) Finaliza limpando/otimizando
+            // 9) Finaliza limpando/otimizando
             $this->artisan('optimize:clear');
             $this->artisan('route:clear');
 
@@ -65,6 +73,78 @@ class InstallAppCommand extends Command
     }
 
     // -------- helpers --------
+
+    protected function hasConfigurationIssues(): bool
+    {
+        $defaultConn = Config::get('database.default');
+        $cfg = Config::get("database.connections.{$defaultConn}");
+
+        // Se não for mysql, definitivamente tem problema
+        if (($cfg['driver'] ?? null) !== 'mysql') {
+            $this->line("🔍 Detectado driver não-MySQL: " . ($cfg['driver'] ?? 'null'));
+            return true;
+        }
+
+        // Verificar se host/porta estão corretos comparando com .env
+        $envHost = env('DB_HOST', '127.0.0.1');
+        $envPort = env('DB_PORT', 3306);
+        $configHost = $cfg['host'] ?? '127.0.0.1';
+        $configPort = $cfg['port'] ?? 3306;
+
+        if ($configHost !== $envHost || $configPort != $envPort) {
+            $this->line("🔍 Detectado config MySQL diferente do .env:");
+            $this->line("   .env: {$envHost}:{$envPort} vs Config: {$configHost}:{$configPort}");
+            return true;
+        }
+
+        return false;
+    }
+
+    protected function retryWithCleanCache(): int
+    {
+        $this->warn('⚠️  Detectado problema de configuração. Limpando cache e tentando novamente...');
+
+        // Limpar cache agressivamente
+        $this->artisan('optimize:clear');
+
+        // Aguardar
+        usleep(500000); // 0.5 segundos
+
+        // Chamar novamente com flag para evitar loop infinito
+        $freshFlag = $this->option('fresh') ? '--fresh' : '';
+        $exitCode = Artisan::call('app:install', [
+            '--force-restart' => true,
+            '--fresh' => $this->option('fresh')
+        ]);
+
+        // Mostrar output do comando
+        $output = Artisan::output();
+        if (trim($output)) {
+            $this->line($output);
+        }
+
+        return $exitCode;
+    }
+
+    protected function debugCurrentConfig(): void
+    {
+        $defaultConn = Config::get('database.default');
+        $cfg = Config::get("database.connections.{$defaultConn}");
+
+        $this->info("🔍 Debug - Configuração atual:");
+        $this->line("   Conexão: {$defaultConn}");
+        $this->line("   Driver: " . ($cfg['driver'] ?? 'null'));
+        $this->line("   Host: " . ($cfg['host'] ?? 'null') . ":" . ($cfg['port'] ?? 'null'));
+        $this->line("   Database: " . ($cfg['database'] ?? 'null'));
+        $this->line("   Username: " . ($cfg['username'] ?? 'null'));
+
+        // Comparar com .env
+        $this->line("🔍 Debug - Valores do .env:");
+        $this->line("   DB_HOST: " . env('DB_HOST', 'null'));
+        $this->line("   DB_PORT: " . env('DB_PORT', 'null'));
+        $this->line("   DB_DATABASE: " . env('DB_DATABASE', 'null'));
+        $this->line("   DB_USERNAME: " . env('DB_USERNAME', 'null'));
+    }
 
     protected function prepareEnv(): void
     {
@@ -104,9 +184,14 @@ class InstallAppCommand extends Command
             return;
         }
 
+        $this->info("🔗 Tentando conectar MySQL: {$user}@{$host}:{$port}");
+
         try {
             $dsn = "mysql:host={$host};port={$port}";
-            $pdo = new PDO($dsn, $user, $pass, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+            $pdo = new PDO($dsn, $user, $pass, [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_TIMEOUT => 10
+            ]);
             $pdo->exec(sprintf(
                 "CREATE DATABASE IF NOT EXISTS `%s` CHARACTER SET %s COLLATE %s",
                 str_replace('`', '``', $dbName),
@@ -115,8 +200,12 @@ class InstallAppCommand extends Command
             ));
             $this->info("✅ Banco garantido: {$dbName}");
         } catch (Throwable $e) {
-            $this->warn("⚠️  Não consegui criar/verificar o banco automaticamente: {$e->getMessage()}");
-            $this->line("    → Crie manualmente o DB `{$dbName}` e rode novamente.");
+            $this->error("❌ Erro MySQL: {$e->getMessage()}");
+            $this->line("   Host: {$host}:{$port}");
+            $this->line("   User: {$user}");
+            $this->line("   → Verifique se MySQL está rodando na porta {$port}");
+            $this->line("   → Verifique se o usuário '{$user}' tem permissões");
+            throw $e;
         }
     }
 
