@@ -190,7 +190,7 @@ Após executar `php artisan app:install --fresh`, o sistema criará:
 ### Configurações Padrão
 ```json
 {
-  "limite_mensal": 1500.00,
+  "limite_mensal": 0.00,
   "porcentagem_infracao": 5,
   "moeda_padrao": "BRL"
 }
