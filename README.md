@@ -75,6 +75,8 @@ Execute o comando customizado para setup completo:
 php artisan app:install --fresh
 ```
 
+> 💡 **Dica:** Em caso de erro, você pode tentar rodar o mesmo comando para a criação do banco e suas configurações.
+
 ### 4️⃣ Configurar o `.env` manualmente em caso de algum erro 
 Copie o arquivo de exemplo e ajuste as variáveis:
 ```bash
