@@ -68,7 +68,14 @@ cd app-demandas
 composer install
 ```
 
-### 3️⃣ Configurar o `.env`
+### 3️⃣ Instalação Automática
+Execute o comando customizado para setup completo:
+
+```bash
+php artisan app:install --fresh
+```
+
+### 4️⃣ Configurar o `.env` manualmente em caso de algum erro 
 Copie o arquivo de exemplo e ajuste as variáveis:
 ```bash
 cp .env.example .env
@@ -84,13 +91,6 @@ DB_PASSWORD=
 ```
 
 > 💡 **Dica:** Você pode alterar `DB_PORT` para outra porta (como `3307`), que o comando de instalação reconhecerá automaticamente.
-
-### 4️⃣ Instalação Automática
-Execute o comando customizado para setup completo:
-
-```bash
-php artisan app:install --fresh
-```
 
 ### 5️⃣ Iniciar o servidor
 Para ativar o servidor de desenvolvimento:
