@@ -21,18 +21,19 @@ class InstallAppCommand extends Command
         $this->info('🔧 Iniciando instalação...');
 
         try {
-            // 1) Garantir .env
-            $this->prepareEnv();
-
-            // 2) IMPORTANTE: Limpar todos os caches ANTES de qualquer coisa
-            $this->info('🧹 Limpando caches...');
+            // 1) PRIMEIRO: Limpar todos os caches ANTES de qualquer coisa
+            $this->info('🧹 Limpando caches primeiro...');
             $this->artisan('config:clear');
             $this->artisan('cache:clear');
             $this->artisan('route:clear');
             $this->artisan('view:clear');
+            $this->artisan('optimize:clear');
 
-            // 3) Aguardar um momento para garantir que o cache foi limpo
-            usleep(500000); // 0.5 segundos
+            // 2) Aguardar para garantir que o cache foi totalmente limpo
+            usleep(800000); // 0.8 segundos
+
+            // 3) Garantir .env
+            $this->prepareEnv();
 
             // 4) Gerar APP_KEY se não existir
             $this->generateAppKeyIfMissing();
