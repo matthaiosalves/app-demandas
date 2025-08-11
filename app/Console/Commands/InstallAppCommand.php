@@ -31,8 +31,8 @@ class InstallAppCommand extends Command
             $this->artisan('route:clear');
             $this->artisan('view:clear');
 
-            // 3) Recarregar configurações após limpar cache
-            app('config')->reload();
+            // 3) Aguardar um momento para garantir que o cache foi limpo
+            usleep(500000); // 0.5 segundos
 
             // 4) Gerar APP_KEY se não existir
             $this->generateAppKeyIfMissing();
